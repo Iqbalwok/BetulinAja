@@ -66,44 +66,18 @@ async function initTechniciansDirectory() {
     }
 
   } catch (err) {
-    console.warn('Gagal memuat teknisi via API, menampilkan fallback data:', err);
-    allTechniciansData = [
-      {
-        id: 3,
-        name: 'Agus "Dingin" Santoso',
-        addresses: [{ city: 'Jakarta Pusat', district: 'Menteng' }],
-        partner_profile: {
-          description: 'Senior AC maintenance technician. Cuci overhaul chemical, ganti kapasitor, flashing pipa freon.',
-          availability_status: 'online',
-          average_rating: '4.94',
-          total_reviews: 155,
-          completed_jobs: 220,
-          years_experience: 10,
-          skills: [{ category: { name: 'Service AC', slug: 'service-ac' }, experience_years: 10 }]
-        }
-      },
-      {
-        id: 4,
-        name: 'Bambang "Pipa" Wijaya',
-        addresses: [{ city: 'Jakarta Selatan', district: 'Kebayoran Baru' }],
-        partner_profile: {
-          description: 'Ahli pelancaran saluran air mampet tanpa bongkar pipa, servis pompa air jet pump.',
-          availability_status: 'online',
-          average_rating: '4.89',
-          total_reviews: 110,
-          completed_jobs: 145,
-          years_experience: 8,
-          skills: [{ category: { name: 'Plumbing & Pipa Air', slug: 'plumbing' }, experience_years: 8 }]
-        }
-      }
-    ];
-    if (homepageGrid) {
-      renderTechniciansList(homepageGrid, allTechniciansData.slice(0, 3));
-    }
-    if (directoryGrid) {
-      setupFiltersAndSearch();
-      applyAllFilters();
-    }
+    console.warn('Gagal memuat teknisi via API:', err);
+    targetGrid.className = 'w-100';
+    targetGrid.innerHTML = `
+      <div class="card card-custom p-5 text-center border-0 shadow-sm mx-auto my-3" style="max-width: 520px;">
+        <i class="bi bi-wifi-off fs-1 text-danger opacity-75 mb-2"></i>
+        <h6 class="fw-bold text-dark mb-1">Gagal Memuat Data Teknisi</h6>
+        <p class="text-secondary small mb-3">${err.message || 'Tidak dapat terhubung ke server API.'}</p>
+        <button type="button" class="btn btn-primary-custom btn-sm px-4 mx-auto" onclick="initTechniciansDirectory()">
+          <i class="bi bi-arrow-clockwise me-1"></i> Muat Ulang
+        </button>
+      </div>
+    `;
   }
 }
 

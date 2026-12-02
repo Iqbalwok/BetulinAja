@@ -112,4 +112,63 @@ class PartnerWorkflowTest extends TestCase
         $response->assertStatus(422)
             ->assertJson(['success' => false]);
     }
+
+    public function test_partner_dashboard_earnings_and_profile_update(): void
+    {
+        $partner = User::factory()->partner()->create([
+            'name' => 'Teknisi Awal',
+            'phone' => '081234567890',
+        ]);
+        PartnerProfile::factory()->create([
+            'user_id' => $partner->id,
+            'verification_status' => 'verified',
+            'availability_status' => 'online',
+            'completed_jobs' => 3,
+            'balance' => 250000,
+        ]);
+
+        $dashboard = $this->actingAs($partner, 'sanctum')->getJson('/api/v1/partner/dashboard');
+        $dashboard->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonStructure([
+                'data' => [
+                    'profile',
+                    'statistics' => [
+                        'total_earnings',
+                        'month_earnings',
+                        'completed_jobs',
+                        'today_jobs_count',
+                        'active_jobs',
+                    ],
+                    'active_order',
+                    'assigned_orders',
+                    'recent_orders',
+                ],
+            ]);
+
+        $earnings = $this->actingAs($partner, 'sanctum')->getJson('/api/v1/partner/earnings?period=month');
+        $earnings->assertStatus(200)
+            ->assertJsonPath('success', true)
+            ->assertJsonPath('data.is_simulated', true);
+
+        $profileUpdate = $this->actingAs($partner, 'sanctum')->postJson('/api/v1/partner/profile', [
+            'name' => 'Teknisi Terupdate',
+            'phone' => '089876543210',
+            'availability_status' => 'busy',
+            'bio' => 'Spesialis kelistrikan dan AC berpengalaman.',
+        ]);
+
+        $profileUpdate->assertStatus(200)
+            ->assertJsonPath('success', true);
+
+        $this->assertDatabaseHas('users', [
+            'id' => $partner->id,
+            'name' => 'Teknisi Terupdate',
+            'phone' => '089876543210',
+        ]);
+        $this->assertDatabaseHas('partner_profiles', [
+            'user_id' => $partner->id,
+            'availability_status' => 'busy',
+        ]);
+    }
 }

@@ -67,12 +67,25 @@ document.addEventListener('DOMContentLoaded', function() {
     return new bootstrap.Tooltip(tooltipTriggerEl);
   });
 
-  // 2. Inject Floating WhatsApp Widget & Scroll To Top Button jika belum ada
-  if (!document.getElementById('floating-wa-btn')) {
+  // 2. Inject Floating WhatsApp Widget & Scroll To Top Button hanya pada halaman publik non-form
+  const pathLower = window.location.pathname.toLowerCase();
+  const isInternalOrFormPage = (
+    pathLower.includes('/partner') ||
+    pathLower.includes('/admin') ||
+    pathLower.includes('booking') ||
+    pathLower.includes('login') ||
+    pathLower.includes('register') ||
+    pathLower.includes('verify-email') ||
+    pathLower.includes('forgot-password') ||
+    !!document.querySelector('.partner-bottom-nav') ||
+    !!document.getElementById('booking-wizard-container')
+  );
+
+  if (!isInternalOrFormPage && !document.getElementById('floating-wa-btn')) {
     const waWidget = document.createElement('div');
     waWidget.innerHTML = `
       <!-- Scroll To Top Button -->
-      <button type="button" class="btn-scroll-top" id="btn-scroll-top" title="Kembali ke atas">
+      <button type="button" class="btn-scroll-top" id="btn-scroll-top" title="Kembali ke atas" aria-label="Kembali ke atas">
         <i class="bi bi-chevron-up"></i>
       </button>
 
@@ -81,7 +94,8 @@ document.addEventListener('DOMContentLoaded', function() {
          target="_blank" 
          class="floating-wa-btn" 
          id="floating-wa-btn" 
-         title="Hubungi Kami via WhatsApp (085714310516)">
+         title="Hubungi Kami via WhatsApp (085714310516)"
+         aria-label="Hubungi Kami via WhatsApp">
         <i class="bi bi-whatsapp"></i>
       </a>
 

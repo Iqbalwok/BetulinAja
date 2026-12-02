@@ -106,7 +106,7 @@
 }
 
 .admin-topbar {
-  background-color: #FFFFFF;
+  background-color: var(--surface);
   border-bottom: 1px solid var(--border-color);
   padding: 0.85rem 1.75rem;
   display: flex;
@@ -119,7 +119,7 @@
 
 /* Admin Metric Widget */
 .admin-stat-card {
-  background-color: #FFFFFF;
+  background-color: var(--card-bg, var(--surface));
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 1.5rem;
@@ -142,7 +142,7 @@
 
 /* Admin Table */
 .admin-table-wrapper {
-  background-color: #FFFFFF;
+  background-color: var(--card-bg, var(--surface));
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
@@ -155,7 +155,7 @@
 }
 
 .admin-table th {
-  background-color: #F8FAFC;
+  background-color: var(--bg-body);
   color: var(--text-secondary);
   font-size: 0.8rem;
   text-transform: uppercase;

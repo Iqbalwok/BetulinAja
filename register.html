@@ -195,6 +195,15 @@
   <script src="js/theme.js"></script>
 
   <script>
+        // Auto-select role tab if query param ?role=partner is provided
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const roleParam = urlParams.get('role');
+      if (roleParam === 'partner') {
+        selectRole('partner');
+      }
+    }); // checkRoleParamFromUrl
+
     function selectRole(role) {
       document.getElementById('role-input').value = role;
       const tabCustomer = document.getElementById('tab-customer');

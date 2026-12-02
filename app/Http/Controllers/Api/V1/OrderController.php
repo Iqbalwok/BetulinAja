@@ -33,7 +33,12 @@ class OrderController extends BaseApiController
             ->latest();
 
         if ($request->filled('status')) {
-            $query->where('status', $request->status);
+            $statuses = array_filter(array_map('trim', explode(',', $request->status)));
+            if (count($statuses) > 1) {
+                $query->whereIn('status', $statuses);
+            } else {
+                $query->where('status', $statuses[0]);
+            }
         }
 
         $orders = $query->paginate(10);
@@ -57,6 +62,35 @@ class OrderController extends BaseApiController
         }
 
         $service = Service::with('pricingRule')->findOrFail($request->service_id);
+
+        $assignmentMethod = $request->input('assignment_method', 'auto');
+        $chosenManualPartner = null;
+
+        if ($assignmentMethod === 'manual') {
+            if (!$request->filled('partner_id')) {
+                return $this->sendError('Silakan pilih teknisi terlebih dahulu untuk penugasan manual.', [
+                    'partner_id' => ['Teknisi wajib dipilih pada mode manual.'],
+                ], 422);
+            }
+
+            $chosenManualPartner = User::where('id', $request->partner_id)
+                ->where('role', 'partner')
+                ->where('status', 'active')
+                ->with('partnerProfile')
+                ->first();
+
+            if (!$chosenManualPartner || !$chosenManualPartner->partnerProfile || $chosenManualPartner->partnerProfile->verification_status !== 'verified') {
+                return $this->sendError('Teknisi yang dipilih tidak ditemukan atau belum terverifikasi.', [
+                    'partner_id' => ['Teknisi tidak valid atau belum terverifikasi.'],
+                ], 422);
+            }
+
+            if ($chosenManualPartner->partnerProfile->availability_status === 'offline') {
+                return $this->sendError('Teknisi yang Anda pilih sedang offline. Silakan pilih teknisi lain atau gunakan Penugasan Otomatis.', [
+                    'partner_id' => ['Teknisi sedang tidak tersedia (offline).'],
+                ], 422);
+            }
+        }
 
         // Determine coordinates and address text
         $latitude = $request->latitude;
@@ -97,9 +131,8 @@ class OrderController extends BaseApiController
         $difficultyLevel = $request->input('difficulty_level', 'medium');
         $pricing = PricingService::calculatePrice($service, $difficultyLevel, $distanceKm);
 
-        $order = DB::transaction(function () use ($customer, $request, $service, $pricing, $latitude, $longitude, $addressText, $landmark) {
+        $order = DB::transaction(function () use ($customer, $request, $service, $pricing, $latitude, $longitude, $addressText, $landmark, $assignmentMethod, $chosenManualPartner) {
             $orderNumber = OrderNumberService::generate();
-            $assignmentMethod = $request->input('assignment_method', 'auto');
 
             $order = Order::create([
                 'order_number' => $orderNumber,
@@ -163,13 +196,10 @@ class OrderController extends BaseApiController
             );
 
             // Handle assignment
-            if ($assignmentMethod === 'manual' && $request->filled('partner_id')) {
-                $partner = User::where('id', $request->partner_id)
-                    ->where('role', 'partner')
-                    ->first();
-
-                if ($partner) {
-                    AssignmentService::assignManual($order, $partner, $customer);
+            if ($assignmentMethod === 'manual' && $chosenManualPartner) {
+                $assigned = AssignmentService::assignManual($order, $chosenManualPartner, $customer);
+                if (!$assigned) {
+                    throw new \RuntimeException('Gagal menugaskan teknisi yang dipilih.');
                 }
             } else {
                 $order->update(['status' => 'searching_technician']);
@@ -182,7 +212,11 @@ class OrderController extends BaseApiController
         $order->refresh();
         $order->load(['service.category', 'partner:id,name,phone', 'partner.partnerProfile', 'payment', 'photos', 'statusHistories']);
 
-        return $this->sendSuccess($order, 'Pesanan berhasil dibuat.', 201);
+        $message = $order->assignment_method === 'auto' && is_null($order->partner_id)
+            ? 'Pesanan berhasil dibuat. Sistem sedang mencarikan teknisi terdekat yang tersedia.'
+            : 'Pesanan berhasil dibuat.';
+
+        return $this->sendSuccess($order, $message, 201);
     }
 
     /**

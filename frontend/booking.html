@@ -87,7 +87,7 @@
       <div id="navbar-auth-controls"></div>
 
       <!-- Tombol CTA Pesan Jasa -->
-      <a href="booking.html" class="btn btn-primary-custom btn-sm px-3 py-2 d-inline-flex align-items-center gap-1 shadow-sm fw-semibold" style="font-size: 0.875rem;">
+      <a href="booking.html" class="btn btn-primary-custom btn-sm px-3 py-2 d-inline-flex align-items-center gap-1 shadow-sm fw-semibold btn-pesan-jasa-navbar" style="font-size: 0.875rem;">
         <i class="bi bi-plus-circle"></i>
         <span>Pesan Jasa</span>
       </a>
@@ -181,7 +181,7 @@
       <div class="mb-3">
         <div class="text-uppercase text-muted fw-bold mb-2" style="font-size: 0.7rem; letter-spacing: 0.05em;">Akses Portal Khusus</div>
         <div class="d-flex flex-column gap-2">
-          <a href="partner-dashboard.html" class="text-decoration-none p-2 rounded-2 border bg-light d-flex align-items-center justify-content-between hover-card">
+          <a href="partner/dashboard.html" class="text-decoration-none p-2 rounded-2 border bg-light d-flex align-items-center justify-content-between hover-card">
             <div class="d-flex align-items-center gap-2">
               <div class="bg-success text-white rounded p-1 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
                 <i class="bi bi-tools small"></i>
@@ -194,7 +194,7 @@
             <i class="bi bi-chevron-right text-muted small"></i>
           </a>
 
-          <a href="admin-dashboard.html" class="text-decoration-none p-2 rounded-2 border bg-light d-flex align-items-center justify-content-between hover-card">
+          <a href="admin/dashboard.html" class="text-decoration-none p-2 rounded-2 border bg-light d-flex align-items-center justify-content-between hover-card">
             <div class="d-flex align-items-center gap-2">
               <div class="bg-danger text-white rounded p-1 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
                 <i class="bi bi-shield-lock small"></i>
@@ -528,70 +528,47 @@
             </div>
           </div>
 
-          <div class="row g-3 mb-4">
-            <!-- Option 1: Auto Assign (Recommended) -->
+          <div class="row g-3 mb-3">
+            <!-- Option A: Auto Assign -->
             <div class="col-12">
               <div class="technician-selection-card tech-select-card selected" data-id="auto" data-name="Sistem Otomatis (Rekomendasi Terbaik)">
-                <div class="d-flex align-items-center gap-3">
-                  <div class="category-icon-box m-0 bg-primary text-white" style="width: 48px; height: 48px;">
-                    <i class="bi bi-cpu fs-4"></i>
-                  </div>
-                  <div class="flex-grow-1">
-                    <div class="d-flex align-items-center gap-2">
-                      <h6 class="fw-bold text-dark mb-0">Penugasan Otomatis Sistem</h6>
-                      <span class="badge-soft-primary small py-1 px-2">Disarankan</span>
+                <div class="d-flex align-items-center justify-content-between gap-3">
+                  <div class="d-flex align-items-center gap-3">
+                    <div class="category-icon-box m-0 bg-primary text-white flex-shrink-0" style="width: 48px; height: 48px;">
+                      <i class="bi bi-cpu fs-4"></i>
                     </div>
-                    <p class="text-secondary small mb-0">
-                      Sistem demo memilih teknisi terdekat dengan rating tertinggi dan ketersediaan tercepat secara otomatis.
-                    </p>
+                    <div class="flex-grow-1">
+                      <div class="d-flex flex-wrap align-items-center gap-2">
+                        <h6 class="fw-bold text-dark mb-0">Opsi B: Penugasan Otomatis Sistem</h6>
+                        <span class="badge-soft-primary small py-1 px-2">Disarankan</span>
+                      </div>
+                      <p class="text-secondary small mb-0">
+                        Sistem otomatis memilih teknisi terdekat yang aktif (Online), terverifikasi, dan sesuai kategori layanan Anda.
+                      </p>
+                    </div>
                   </div>
-                  <div class="text-end d-none d-sm-block">
-                    <span class="badge-soft-success py-1 px-3 small">Paling Cepat</span>
+                  <div class="text-end flex-shrink-0">
+                    <span class="badge-soft-success py-1 px-2 small d-none d-sm-inline-block">Tercepat</span>
                   </div>
                 </div>
               </div>
             </div>
+          </div>
 
-            <!-- Option 2: Teknisi 1 -->
-            <div class="col-12">
-              <div class="technician-selection-card tech-select-card" data-id="1" data-name="Budi Santoso" data-rating="4.9" data-specialty="Master AC & Pendingin" data-eta="25 Menit">
-                <div class="d-flex align-items-center gap-3">
-                  <img src="https://images.unsplash.com/photo-1540569014015-19a7be504e3a?w=150&auto=format&fit=crop&q=80" alt="Budi Santoso" class="rounded-circle object-fit-cover shadow-sm" style="width: 50px; height: 50px;">
-                  <div class="flex-grow-1">
-                    <div class="d-flex align-items-center gap-2">
-                      <h6 class="fw-bold text-dark mb-0">Budi Santoso</h6>
-                      <i class="bi bi-patch-check-fill text-primary small"></i>
-                      <span class="text-warning small fw-bold"><i class="bi bi-star-fill"></i> 4.9 (142)</span>
-                    </div>
-                    <span class="text-secondary small d-block">Spesialisasi: AC & Mesin Pendingin</span>
-                    <span class="text-muted small"><i class="bi bi-geo-alt me-1 text-danger"></i>2.4 km &bull; Est. Tiba: 25 Menit</span>
-                  </div>
-                  <div>
-                    <span class="badge-soft-success small">Tersedia</span>
-                  </div>
-                </div>
-              </div>
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 pt-2 border-top">
+            <div>
+              <h6 class="fw-bold text-dark mb-0">Opsi A: Pilih Teknisi Sendiri</h6>
+              <span class="text-secondary small" id="manual-tech-filter-hint">Menampilkan teknisi terverifikasi yang sesuai kategori layanan.</span>
             </div>
+            <button type="button" class="btn btn-sm btn-outline-custom" id="btn-refresh-booking-techs">
+              <i class="bi bi-arrow-clockwise me-1"></i> Muat Ulang
+            </button>
+          </div>
 
-            <!-- Option 3: Teknisi 2 -->
-            <div class="col-12">
-              <div class="technician-selection-card tech-select-card" data-id="2" data-name="I Made Agus" data-rating="4.8" data-specialty="Elektronik & Listrik" data-eta="35 Menit">
-                <div class="d-flex align-items-center gap-3">
-                  <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80" alt="I Made Agus" class="rounded-circle object-fit-cover shadow-sm" style="width: 50px; height: 50px;">
-                  <div class="flex-grow-1">
-                    <div class="d-flex align-items-center gap-2">
-                      <h6 class="fw-bold text-dark mb-0">I Made Agus</h6>
-                      <i class="bi bi-patch-check-fill text-primary small"></i>
-                      <span class="text-warning small fw-bold"><i class="bi bi-star-fill"></i> 4.8 (98)</span>
-                    </div>
-                    <span class="text-secondary small d-block">Spesialisasi: Elektronik Rumah Tangga & Kelistrikan</span>
-                    <span class="text-muted small"><i class="bi bi-geo-alt me-1 text-danger"></i>3.1 km &bull; Est. Tiba: 35 Menit</span>
-                  </div>
-                  <div>
-                    <span class="badge-soft-success small">Tersedia</span>
-                  </div>
-                </div>
-              </div>
+          <div class="row g-3 mb-4" id="technician-list-container">
+            <div class="col-12 text-center py-4">
+              <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+              <span class="text-secondary small">Memuat daftar teknisi terverifikasi...</span>
             </div>
           </div>
         </div>
@@ -666,7 +643,7 @@
 
   </main>
 
-  <!-- Customer Footer -->
+    <!-- Customer Footer -->
   <footer class="bg-white border-top mt-auto pt-5 pb-4">
   <div class="container">
     <div class="row g-4 mb-5">
@@ -682,7 +659,7 @@
           <strong>"Semua Masalah Rumah, BetulinAja!"</strong><br>
           Platform marketplace jasa service dan perbaikan rumah terpercaya. Kami menghubungkan Anda dengan mitra teknisi profesional berstandar tinggi secara transparan, aman, dan mudah.
         </p>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
           <span class="badge-soft-success py-1 px-3 small d-inline-flex align-items-center gap-1">
             <i class="bi bi-shield-check"></i> 100% Teknisi Terverifikasi
           </span>
@@ -695,8 +672,8 @@
       <!-- Col 2: Kategori Layanan -->
       <div class="col-lg-2 col-md-6 col-6">
         <h6 class="fw-bold text-dark mb-3">Layanan Populer</h6>
-        <ul class="list-unstyled d-flex flex-direction-column flex-column gap-2 mb-0" style="font-size: 0.9rem;">
-          <li><a href="services.html?cat=ac" class="text-secondary text-decoration-none hover-primary">Service AC & Pendingin</a></li>
+        <ul class="list-unstyled d-flex flex-column gap-2 mb-0" style="font-size: 0.9rem;">
+          <li><a href="services.html?cat=ac" class="text-secondary text-decoration-none">Service AC & Pendingin</a></li>
           <li><a href="services.html?cat=elektronik" class="text-secondary text-decoration-none">Perbaikan Elektronik</a></li>
           <li><a href="services.html?cat=listrik" class="text-secondary text-decoration-none">Instalasi & Listrik</a></li>
           <li><a href="services.html?cat=plumbing" class="text-secondary text-decoration-none">Plumbing & Pipa</a></li>
@@ -705,16 +682,17 @@
         </ul>
       </div>
 
-      <!-- Col 3: Navigasi Cepat -->
+      <!-- Col 3: Akses Platform -->
       <div class="col-lg-3 col-md-6 col-6">
         <h6 class="fw-bold text-dark mb-3">Akses Platform</h6>
         <ul class="list-unstyled d-flex flex-column gap-2 mb-0" style="font-size: 0.9rem;">
           <li><a href="booking.html" class="text-secondary text-decoration-none">Form Pemesanan Jasa</a></li>
           <li><a href="estimate.html" class="text-secondary text-decoration-none">Simulasi Estimasi Biaya</a></li>
           <li><a href="tracking.html" class="text-secondary text-decoration-none">Live Tracking Pesanan</a></li>
-          <li><a href="partner-dashboard.html" class="text-secondary text-decoration-none text-success fw-medium"><i class="bi bi-arrow-right-short"></i> Portal Mitra Teknisi</a></li>
-          <li><a href="admin-dashboard.html" class="text-secondary text-decoration-none text-primary fw-medium"><i class="bi bi-arrow-right-short"></i> Portal Admin Sistem</a></li>
-          <li><a href="index.html/partner/login" class="text-secondary text-decoration-none">Daftar Jadi Mitra Teknisi</a></li>
+          <li><a href="technicians.html" class="text-secondary text-decoration-none">Direktori Teknisi</a></li>
+          <li><a href="partner/dashboard.html" class="text-secondary text-decoration-none text-success fw-medium"><i class="bi bi-arrow-right-short"></i> Portal Mitra Teknisi</a></li>
+          <li><a href="admin/dashboard.html" class="text-secondary text-decoration-none text-primary fw-medium"><i class="bi bi-arrow-right-short"></i> Portal Admin Sistem</a></li>
+          <li><a href="register.html?role=partner" class="text-secondary text-decoration-none">Daftar Jadi Mitra Teknisi</a></li>
         </ul>
       </div>
 
@@ -722,21 +700,25 @@
       <div class="col-lg-3 col-md-6">
         <h6 class="fw-bold text-dark mb-3">Pusat Bantuan & Kontak</h6>
         <div class="d-flex flex-column gap-2 text-secondary" style="font-size: 0.9rem;">
-          <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-whatsapp text-success fs-5"></i>
-            <span>+62 857-1431-0516 (Iqbal Aditya)</span>
+          <div>
+            <a href="https://wa.me/6285714310516" target="_blank" class="text-secondary text-decoration-none d-inline-flex align-items-center gap-2">
+              <i class="bi bi-whatsapp text-success fs-5"></i>
+              <span>+62 857-1431-0516 (WhatsApp)</span>
+            </a>
           </div>
-          <div class="d-flex align-items-center gap-2">
-            <i class="bi bi-envelope text-primary fs-5"></i>
-            <span>bantuan@betulinaja.id</span>
+          <div>
+            <a href="mailto:bantuan@betulinaja.id" class="text-secondary text-decoration-none d-inline-flex align-items-center gap-2">
+              <i class="bi bi-envelope text-primary fs-5"></i>
+              <span>bantuan@betulinaja.id</span>
+            </a>
           </div>
           <div class="d-flex align-items-center gap-2">
             <i class="bi bi-geo-alt text-danger fs-5"></i>
-            <span>Gedung Graha Betulin, Jl. Sudirman Kav. 21, Jakarta</span>
+            <span>Tangerang & Jabodetabek, Indonesia</span>
           </div>
           <div class="d-flex align-items-center gap-2 mt-1">
             <i class="bi bi-clock text-secondary fs-5"></i>
-            <span>Layanan Siaga: 07.00 - 21.00 WIB (Setiap Hari)</span>
+            <span>Layanan: 07.00 - 21.00 WIB (Setiap Hari)</span>
           </div>
         </div>
       </div>

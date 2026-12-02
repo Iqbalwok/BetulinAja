@@ -18,7 +18,7 @@ class ProfileController extends BaseApiController
         $user = $request->user();
 
         if ($user->isPartner()) {
-            $user->load('partnerProfile.skills.category');
+            $user->load(['partnerProfile.skills.category', 'addresses']);
         } elseif ($user->isCustomer()) {
             $user->load('addresses');
         }

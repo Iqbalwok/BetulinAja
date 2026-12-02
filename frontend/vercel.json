@@ -68,6 +68,41 @@
       "dest": "/login.html?role=partner"
     },
     {
+      "src": "/partner-dashboard(\\.html)?",
+      "status": 308,
+      "headers": { "Location": "/partner/dashboard.html" }
+    },
+    {
+      "src": "/partner/?",
+      "status": 308,
+      "headers": { "Location": "/partner/dashboard.html" }
+    },
+    {
+      "src": "/partner-orders(\\.html)?",
+      "status": 308,
+      "headers": { "Location": "/partner/orders.html" }
+    },
+    {
+      "src": "/partner-active-job(\\.html)?",
+      "status": 308,
+      "headers": { "Location": "/partner/active-job.html" }
+    },
+    {
+      "src": "/admin-dashboard(\\.html)?",
+      "status": 308,
+      "headers": { "Location": "/admin/dashboard.html" }
+    },
+    {
+      "src": "/admin/?",
+      "status": 308,
+      "headers": { "Location": "/admin/dashboard.html" }
+    },
+    {
+      "src": "/admin-orders(\\.html)?",
+      "status": 308,
+      "headers": { "Location": "/admin/orders.html" }
+    },
+    {
       "src": "/partner/dashboard",
       "dest": "/partner/dashboard.html"
     },
@@ -78,6 +113,14 @@
     {
       "src": "/partner/active-job",
       "dest": "/partner/active-job.html"
+    },
+    {
+      "src": "/partner/earnings",
+      "dest": "/partner/earnings.html"
+    },
+    {
+      "src": "/partner/profile",
+      "dest": "/partner/profile.html"
     },
     {
       "src": "/admin/dashboard",

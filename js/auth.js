@@ -18,6 +18,15 @@ const Auth = (function() {
     }
   }
 
+  function setUser(user) {
+    if (!user) return;
+    localStorage.setItem(CONFIG.STORAGE_KEYS.USER, JSON.stringify(user));
+    if (user.role) {
+      localStorage.setItem(CONFIG.STORAGE_KEYS.ROLE, user.role);
+    }
+    updateNavbarAuth();
+  }
+
   function isAuthenticated() {
     return !!getToken() && !!getUser();
   }
@@ -75,19 +84,20 @@ const Auth = (function() {
   function requireAuth(allowedRoles = []) {
     if (!isAuthenticated()) {
       const returnUrl = encodeURIComponent(window.location.pathname + window.location.search);
-      window.location.href = `/login.html?returnUrl=${returnUrl}`;
+      window.location.replace(`/login.html?returnUrl=${returnUrl}`);
       return false;
     }
 
     if (allowedRoles.length > 0) {
       const role = getRole();
       if (!allowedRoles.includes(role)) {
-        ApiClient.showToast('Akses Ditolak', `Halaman ini hanya untuk ${allowedRoles.join('/')}. Anda adalah ${role}.`, 'danger');
-        setTimeout(() => {
-          if (role === 'admin') window.location.href = '/admin/dashboard.html';
-          else if (role === 'partner') window.location.href = '/partner/dashboard.html';
-          else window.location.href = '/index.html';
-        }, 1500);
+        if (document.body) {
+          document.body.style.visibility = 'hidden';
+        }
+        const redirectTarget = role === 'admin'
+          ? '/admin/dashboard.html'
+          : (role === 'partner' ? '/partner/dashboard.html' : '/index.html');
+        window.location.replace(redirectTarget);
         return false;
       }
     }
@@ -108,6 +118,7 @@ const Auth = (function() {
         .toUpperCase();
 
       let dashboardUrl = '/order-history.html';
+      let profileUrl = '/profile.html';
       let roleLabel = 'Pelanggan';
       let badgeClass = 'bg-primary-subtle text-primary';
 
@@ -117,14 +128,15 @@ const Auth = (function() {
         badgeClass = 'bg-danger-subtle text-danger';
       } else if (user.role === 'partner') {
         dashboardUrl = '/partner/dashboard.html';
+        profileUrl = '/partner/profile.html';
         roleLabel = 'Mitra Teknisi';
         badgeClass = 'bg-success-subtle text-success';
       }
 
       authArea.innerHTML = `
         <div class="dropdown">
-          <button class="btn btn-outline-custom btn-sm dropdown-toggle d-flex align-items-center gap-2 py-1 px-2.5 rounded-pill shadow-none" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 28px; height: 28px; font-size: 0.75rem;">
+          <button class="btn btn-outline-custom btn-sm dropdown-toggle d-flex align-items-center gap-2 py-1 px-2 rounded-pill shadow-none touch-target" type="button" data-bs-toggle="dropdown" data-bs-auto-close="true" aria-expanded="false" aria-label="Menu Profil">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0" style="width: 28px; height: 28px; font-size: 0.75rem;">
               ${initials}
             </div>
             <span class="d-none d-md-inline-block fw-semibold text-dark text-truncate" style="max-width: 120px; font-size: 0.85rem;">${user.name}</span>
@@ -133,7 +145,7 @@ const Auth = (function() {
             <li class="px-3 py-2 border-bottom">
               <span class="d-block fw-bold text-dark text-truncate">${user.name}</span>
               <span class="badge ${badgeClass} small" style="font-size: 0.7rem;">${roleLabel}</span>
-              <span class="d-block text-muted small mt-1 text-truncate">${user.email || user.phone}</span>
+              <span class="d-block text-muted small mt-1 text-truncate">${user.email || user.phone || ''}</span>
             </li>
             <li>
               <a class="dropdown-item py-2 d-flex align-items-center gap-2 small" href="${dashboardUrl}">
@@ -141,15 +153,23 @@ const Auth = (function() {
                 <span>${user.role === 'customer' ? 'Pesanan Saya' : 'Dashboard Portal'}</span>
               </a>
             </li>
+            ${user.role === 'customer' ? `
             <li>
-              <a class="dropdown-item py-2 d-flex align-items-center gap-2 small" href="/profile.html">
+              <a class="dropdown-item py-2 d-flex align-items-center gap-2 small" href="/tracking.html">
+                <i class="bi bi-geo-alt text-info"></i>
+                <span>Lacak Pesanan Aktif</span>
+              </a>
+            </li>
+            ` : ''}
+            <li>
+              <a class="dropdown-item py-2 d-flex align-items-center gap-2 small" href="${profileUrl}">
                 <i class="bi bi-person-gear text-secondary"></i>
                 <span>Pengaturan Profil</span>
               </a>
             </li>
             <li><hr class="dropdown-divider my-1"></li>
             <li>
-              <button class="dropdown-item py-2 d-flex align-items-center gap-2 text-danger small" onclick="Auth.logout()">
+              <button type="button" class="dropdown-item py-2 d-flex align-items-center gap-2 text-danger small" onclick="Auth.logout()">
                 <i class="bi bi-box-arrow-right"></i>
                 <span>Keluar (Logout)</span>
               </button>
@@ -173,6 +193,7 @@ const Auth = (function() {
   return {
     getToken,
     getUser,
+    setUser,
     getRole,
     isAuthenticated,
     login,

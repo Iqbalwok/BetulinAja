@@ -33,7 +33,7 @@
   <!-- Desktop Dark Navy Sidebar -->
   <aside class="admin-sidebar d-none d-lg-flex">
     <div class="admin-sidebar-brand d-flex align-items-center justify-content-between">
-      <a class="brand-logo" href="admin-dashboard.html">
+      <a class="brand-logo" href="dashboard.html">
         <div class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 p-1" style="width: 30px; height: 30px;">
           <i class="bi bi-tools fs-6"></i>
         </div>
@@ -52,6 +52,14 @@
       <a href="orders.html" class="admin-nav-link">
         <i class="bi bi-receipt-cutoff"></i>
         <span>Manajemen Pesanan</span>
+      </a>
+      <a href="#users-moderation-card" class="admin-nav-link">
+        <i class="bi bi-people"></i>
+        <span>Pengguna &amp; Mitra</span>
+      </a>
+      <a href="#admin-services-card" class="admin-nav-link">
+        <i class="bi bi-tags"></i>
+        <span>Kategori &amp; Layanan</span>
       </a>
 
       <div class="admin-nav-header mt-3">Tautan Cepat Platform</div>
@@ -94,48 +102,33 @@
     </div>
     <div class="offcanvas-body p-0 d-flex flex-column">
       <nav class="admin-nav">
-        <a href="admin-dashboard.html" class="admin-nav-link ">
+        <a href="dashboard.html" class="admin-nav-link active">
           <i class="bi bi-speedometer2"></i>
           <span>Dashboard</span>
         </a>
-        <a href="admin-orders.html" class="admin-nav-link ">
+        <a href="orders.html" class="admin-nav-link">
           <i class="bi bi-receipt-cutoff"></i>
-          <span>Pesanan</span>
+          <span>Manajemen Pesanan</span>
         </a>
-        <a href="index.html/admin/technicians" class="admin-nav-link ">
-          <i class="bi bi-person-badge"></i>
-          <span>Mitra Teknisi</span>
-        </a>
-        <a href="index.html/admin/customers" class="admin-nav-link ">
+        <a href="dashboard.html#users-moderation-card" class="admin-nav-link">
           <i class="bi bi-people"></i>
-          <span>Pelanggan</span>
+          <span>Pengguna &amp; Mitra</span>
         </a>
-        <a href="index.html/admin/services" class="admin-nav-link ">
+        <a href="dashboard.html#admin-services-card" class="admin-nav-link">
           <i class="bi bi-tags"></i>
-          <span>Layanan & Kategori</span>
-        </a>
-        <a href="index.html/admin/pricing" class="admin-nav-link ">
-          <i class="bi bi-cash-stack"></i>
-          <span>Pengaturan Tarif</span>
-        </a>
-        <a href="index.html/admin/reviews" class="admin-nav-link ">
-          <i class="bi bi-star"></i>
-          <span>Ulasan & Rating</span>
-        </a>
-        <a href="index.html/admin/reports" class="admin-nav-link ">
-          <i class="bi bi-graph-up"></i>
-          <span>Laporan</span>
-        </a>
-        <a href="index.html/admin/settings" class="admin-nav-link ">
-          <i class="bi bi-gear"></i>
-          <span>Pengaturan</span>
+          <span>Layanan &amp; Kategori</span>
         </a>
         <hr class="border-secondary my-2">
-        <a href="index.html" class="admin-nav-link">
+        <a href="../index.html" class="admin-nav-link">
           <i class="bi bi-arrow-left"></i>
           <span>Website Utama</span>
         </a>
       </nav>
+      <div class="p-3 border-top border-secondary mt-auto">
+        <button type="button" onclick="Auth.logout()" class="btn btn-outline-danger w-100 btn-sm">
+          <i class="bi bi-box-arrow-right me-1"></i> Keluar Akun
+        </button>
+      </div>
     </div>
   </div>
 
@@ -162,12 +155,11 @@
           </span>
         </div>
 
-        <button type="button" class="btn btn-outline-custom position-relative p-2 touch-target" onclick="BetulinAja.showToast('Notifikasi Admin', 'Ada 2 verifikasi mitra teknisi baru menunggu review.', 'info')">
-          <i class="bi bi-bell fs-6"></i>
-          <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+        <button class="btn btn-outline-custom p-2 d-inline-flex align-items-center justify-content-center touch-target btn-theme-toggle" type="button" title="Ubah Tema (Terang / Gelap)">
+          <i class="bi bi-moon-stars-fill fs-5"></i>
         </button>
 
-        <a href="index.html" class="btn btn-soft-primary btn-sm d-none d-sm-inline-flex align-items-center gap-1">
+        <a href="../index.html" class="btn btn-soft-primary btn-sm d-none d-sm-inline-flex align-items-center gap-1">
           <i class="bi bi-globe"></i> Web
         </a>
       </div>
@@ -235,8 +227,8 @@
         </div>
       </div>
       <div>
-        <h2 class="fw-bold text-dark mb-1" id="admin-partners-count-stat">0</h2>
-        <span class="text-success small fw-medium"><span class="status-dot online me-1"></span>Terverifikasi</span>
+        <h2 class="fw-bold text-dark mb-1"><span id="admin-partners-count-stat">0</span> <span class="fs-6 fw-normal text-secondary">Mitra</span></h2>
+        <span class="text-primary small fw-medium"><strong id="admin-customers-count-stat">0</strong> Pelanggan terdaftar</span>
       </div>
     </div>
   </div>
@@ -282,7 +274,7 @@
           <h5 class="fw-bold text-dark mb-0">Pesanan Masuk Terbaru</h5>
           <span class="text-secondary small">Daftar transaksi real-time dari seluruh wilayah.</span>
         </div>
-        <a href="admin-orders.html" class="btn btn-outline-custom btn-sm">
+        <a href="orders.html" class="btn btn-outline-custom btn-sm">
           Lihat Semua Pesanan <i class="bi bi-arrow-right ms-1"></i>
         </a>
       </div>
@@ -329,17 +321,24 @@
 </div>
 
 <!-- Moderasi Pengguna Platform -->
-<div class="row g-4 mt-1">
+<div class="row g-4 mt-1" id="users-moderation-card">
   <div class="col-12">
     <div class="admin-table-wrapper">
-      <div class="p-4 border-bottom d-flex align-items-center justify-content-between">
+      <div class="p-4 border-bottom d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2">
         <div>
-          <h5 class="fw-bold text-dark mb-0">Manajemen & Moderasi Pengguna</h5>
-          <span class="text-secondary small">Daftar pengguna (pelanggan & mitra) terdaftar pada MySQL database cloud.</span>
+          <h5 class="fw-bold text-dark mb-0">Manajemen &amp; Moderasi Pengguna</h5>
+          <span class="text-secondary small">Daftar pengguna (pelanggan &amp; mitra) terdaftar pada MySQL database cloud.</span>
         </div>
-        <button class="btn btn-outline-custom btn-sm" onclick="loadAdminUsers()">
-          <i class="bi bi-arrow-clockwise me-1"></i> Refresh Data
-        </button>
+        <div class="d-flex gap-2">
+          <select id="admin-user-role-filter" class="form-select form-select-sm" onchange="loadAdminUsers(this.value)" style="width: auto;">
+            <option value="">Semua Role</option>
+            <option value="customer">Pelanggan</option>
+            <option value="partner">Mitra Teknisi</option>
+          </select>
+          <button type="button" class="btn btn-outline-custom btn-sm" onclick="loadAdminUsers(document.getElementById('admin-user-role-filter').value)">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+          </button>
+        </div>
       </div>
 
       <div class="table-responsive">
@@ -362,6 +361,109 @@
           </tbody>
         </table>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- Manajemen Kategori & Layanan -->
+<div class="row g-4 mt-1" id="admin-services-card">
+  <div class="col-12">
+    <div class="admin-table-wrapper">
+      <div class="p-4 border-bottom d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between gap-2">
+        <div>
+          <h5 class="fw-bold text-dark mb-0">Kelola Kategori &amp; Layanan</h5>
+          <span class="text-secondary small">Tambahkan atau kelola daftar jasa perbaikan rumah yang aktif.</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-outline-custom btn-sm" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
+            <i class="bi bi-folder-plus me-1"></i> Tambah Kategori
+          </button>
+          <button type="button" class="btn btn-primary-custom btn-sm" data-bs-toggle="modal" data-bs-target="#addServiceModal">
+            <i class="bi bi-plus-circle me-1"></i> Tambah Layanan
+          </button>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table admin-table mb-0">
+          <thead>
+            <tr>
+              <th>Nama Layanan</th>
+              <th>Kategori</th>
+              <th>Tarif Dasar</th>
+              <th class="text-end">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="admin-services-table-body">
+            <tr>
+              <td colspan="4" class="text-center py-4 text-muted small">Memuat layanan...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah Kategori -->
+<div class="modal fade" id="addCategoryModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content card-custom border-0 shadow-lg">
+      <div class="modal-header border-bottom">
+        <h6 class="modal-title fw-bold text-dark">Tambah Kategori Baru</h6>
+        <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
+      </div>
+      <form onsubmit="createAdminCategory(event)">
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-dark">Nama Kategori</label>
+            <input type="text" id="new-category-name" class="form-control" required placeholder="Contoh: Renovasi Ringan">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold text-dark">Deskripsi</label>
+            <textarea id="new-category-desc" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-outline-custom btn-sm" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary-custom btn-sm px-3">Simpan Kategori</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Tambah Layanan -->
+<div class="modal fade" id="addServiceModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content card-custom border-0 shadow-lg">
+      <div class="modal-header border-bottom">
+        <h6 class="modal-title fw-bold text-dark">Tambah Layanan Baru</h6>
+        <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
+      </div>
+      <form onsubmit="createAdminService(event)">
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-dark">Kategori</label>
+            <select id="new-service-category-id" class="form-select" required></select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-dark">Nama Layanan</label>
+            <input type="text" id="new-service-name" class="form-control" required placeholder="Contoh: Cuci AC Inverter 2 PK">
+          </div>
+          <div class="mb-3">
+            <label class="form-label small fw-semibold text-dark">Tarif Dasar (Rp)</label>
+            <input type="number" id="new-service-price" class="form-control" min="0" required placeholder="100000">
+          </div>
+          <div class="mb-2">
+            <label class="form-label small fw-semibold text-dark">Deskripsi</label>
+            <textarea id="new-service-desc" class="form-control" rows="2"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer border-top">
+          <button type="button" class="btn btn-outline-custom btn-sm" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-primary-custom btn-sm px-3">Simpan Layanan</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>

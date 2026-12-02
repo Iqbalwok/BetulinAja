@@ -15,7 +15,7 @@ class ProfileController extends BaseApiController
     public function show(Request $request): JsonResponse
     {
         $user = $request->user();
-        $user->load(['partnerProfile.skills.category']);
+        $user->load(['partnerProfile.skills.category', 'addresses']);
 
         return $this->sendSuccess($user, 'Profil mitra berhasil dimuat.');
     }
@@ -33,6 +33,12 @@ class ProfileController extends BaseApiController
         }
 
         $request->validate([
+            'name' => ['sometimes', 'string', 'max:255'],
+            'phone' => ['sometimes', 'string', 'max:20', "unique:users,phone,{$user->id}"],
+            'address' => ['nullable', 'string', 'max:500'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'district' => ['nullable', 'string', 'max:100'],
+            'availability_status' => ['sometimes', 'in:online,offline,busy'],
             'description' => ['nullable', 'string', 'max:1000'],
             'id_card_number' => ['nullable', 'string', 'max:30'],
             'years_experience' => ['nullable', 'integer', 'min:0'],
@@ -43,7 +49,24 @@ class ProfileController extends BaseApiController
             'category_ids.*' => ['exists:service_categories,id'],
         ]);
 
-        $updateData = $request->only(['description', 'id_card_number', 'years_experience']);
+        if ($request->hasAny(['name', 'phone'])) {
+            $user->fill($request->only(['name', 'phone']));
+            $user->save();
+        }
+
+        if ($request->filled('city') || $request->filled('address') || $request->filled('district')) {
+            $user->addresses()->updateOrCreate(
+                ['is_primary' => true],
+                [
+                    'label' => 'Area Operasional',
+                    'address' => $request->input('address', $user->addresses()->first()?->address ?: 'Area Layanan Jabodetabek'),
+                    'city' => $request->input('city', $user->addresses()->first()?->city ?: 'Tangerang'),
+                    'district' => $request->input('district', $user->addresses()->first()?->district ?: 'Pusat'),
+                ]
+            );
+        }
+
+        $updateData = $request->only(['description', 'id_card_number', 'years_experience', 'availability_status']);
 
         if ($request->hasFile('photo')) {
             $updateData['photo'] = $request->file('photo')->store('partner-docs/avatars', 'public');
@@ -66,13 +89,13 @@ class ProfileController extends BaseApiController
                 PartnerSkill::create([
                     'partner_id' => $profile->id,
                     'category_id' => $catId,
-                    'experience_years' => $request->input('years_experience', 0),
+                    'experience_years' => $request->input('years_experience', $profile->years_experience ?? 0),
                 ]);
             }
         }
 
-        $profile->load('skills.category');
+        $user->load(['partnerProfile.skills.category', 'addresses']);
 
-        return $this->sendSuccess($profile, 'Profil mitra berhasil diperbarui.');
+        return $this->sendSuccess($user, 'Profil mitra berhasil diperbarui.');
     }
 }

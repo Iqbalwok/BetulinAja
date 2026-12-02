@@ -4,6 +4,69 @@
   "trailingSlash": false,
   "routes": [
     {
+      "src": "/partner-dashboard(\\.html)?",
+      "status": 308,
+      "headers": { "Location": "/partner/dashboard.html" }
+    },
+    {
+      "src": "/partner/?",
+      "status": 308,
+      "headers": { "Location": "/partner/dashboard.html" }
+    },
+    {
+      "src": "/partner-orders(\\.html)?",
+      "status": 308,
+      "headers": { "Location": "/partner/orders.html" }
+    },
+    {
+      "src": "/partner-active-job(\\.html)?",
+      "status": 308,
+      "headers": { "Location": "/partner/active-job.html" }
+    },
+    {
+      "src": "/admin-dashboard(\\.html)?",
+      "status": 308,
+      "headers": { "Location": "/admin/dashboard.html" }
+    },
+    {
+      "src": "/admin/?",
+      "status": 308,
+      "headers": { "Location": "/admin/dashboard.html" }
+    },
+    {
+      "src": "/admin-orders(\\.html)?",
+      "status": 308,
+      "headers": { "Location": "/admin/orders.html" }
+    },
+    {
+      "src": "/partner/dashboard",
+      "dest": "/frontend/partner/dashboard.html"
+    },
+    {
+      "src": "/partner/orders",
+      "dest": "/frontend/partner/orders.html"
+    },
+    {
+      "src": "/partner/active-job",
+      "dest": "/frontend/partner/active-job.html"
+    },
+    {
+      "src": "/partner/earnings",
+      "dest": "/frontend/partner/earnings.html"
+    },
+    {
+      "src": "/partner/profile",
+      "dest": "/frontend/partner/profile.html"
+    },
+    {
+      "src": "/admin/dashboard",
+      "dest": "/frontend/admin/dashboard.html"
+    },
+    {
+      "src": "/admin/orders",
+      "dest": "/frontend/admin/orders.html"
+    },
+    {
       "src": "/(.*)",
       "dest": "/frontend/$1"
     }

@@ -137,43 +137,178 @@ async function loadCustomerOrderHistory(statusFilter = '') {
   }
 }
 
-async function customerReviewOrder(orderId, partnerName) {
-  const ratingStr = prompt(`Beri rating untuk teknisi ${partnerName} (1 sampai 5 bintang):`, '5');
-  if (!ratingStr) return;
-  const rating = parseInt(ratingStr, 10);
-  if (isNaN(rating) || rating < 1 || rating > 5) {
-    ApiClient.showToast('Rating Tidak Valid', 'Silakan masukkan angka antara 1 sampai 5.', 'warning');
-    return;
+function ensureCustomerModals() {
+  if (!document.getElementById('cancelOrderModal')) {
+    const cancelModalHtml = `
+      <div class="modal fade" id="cancelOrderModal" tabindex="-1" aria-labelledby="cancelOrderModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content card-custom border-0 shadow-lg">
+            <div class="modal-header border-bottom">
+              <h6 class="modal-title fw-bold text-dark" id="cancelOrderModalLabel">
+                <i class="bi bi-x-circle text-danger me-2"></i>Konfirmasi Pembatalan Pesanan
+              </h6>
+              <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="cancel-order-modal-form">
+              <div class="modal-body p-4">
+                <input type="hidden" id="cancel-order-id-input">
+                <p class="small text-secondary mb-3">
+                  Apakah Anda yakin ingin membatalkan pesanan ini? Status pesanan akan diubah menjadi <strong>Dibatalkan</strong>.
+                </p>
+                <div class="mb-2">
+                  <label for="cancel-reason-input" class="form-label small fw-semibold text-dark">Alasan Pembatalan <span class="text-danger">*</span></label>
+                  <textarea id="cancel-reason-input" class="form-control" rows="3" minlength="3" maxlength="500" placeholder="Contoh: Ada perubahan jadwal atau ingin mengganti waktu kunjungan" required>Ada perubahan rencana jadwal</textarea>
+                </div>
+              </div>
+              <div class="modal-footer border-top">
+                <button type="button" class="btn btn-outline-custom btn-sm" data-bs-dismiss="modal">Kembali</button>
+                <button type="submit" id="btn-confirm-cancel-order" class="btn btn-danger btn-sm px-3 fw-semibold">
+                  <span id="cancel-order-spinner" class="spinner-border spinner-border-sm me-1 d-none"></span>
+                  Ya, Batalkan Pesanan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', cancelModalHtml);
+
+    document.getElementById('cancel-order-modal-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const orderId = document.getElementById('cancel-order-id-input').value;
+      const reason = document.getElementById('cancel-reason-input').value.trim();
+      if (reason.length < 3) {
+        ApiClient.showToast('Alasan Terlalu Pendek', 'Masukkan alasan pembatalan minimal 3 karakter.', 'warning');
+        return;
+      }
+
+      const btn = document.getElementById('btn-confirm-cancel-order');
+      const spinner = document.getElementById('cancel-order-spinner');
+      btn.disabled = true;
+      spinner.classList.remove('d-none');
+
+      try {
+        await ApiClient.post(`/orders/${orderId}/cancel`, {
+          cancellation_reason: reason
+        });
+
+        const modalEl = document.getElementById('cancelOrderModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+
+        ApiClient.showToast('Pesanan Dibatalkan', 'Pesanan Anda telah berhasil dibatalkan.', 'success', 3500);
+
+        if (document.getElementById('order-history-page')) {
+          await loadCustomerOrderHistory();
+        }
+        if (document.getElementById('tracking-page-container')) {
+          await fetchAndRenderTracking(orderId);
+        }
+      } catch (err) {
+        ApiClient.showToast('Gagal Membatalkan', err.message || 'Pesanan tidak dapat dibatalkan pada status saat ini.', 'danger', 4500);
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add('d-none');
+      }
+    });
   }
 
-  const comment = prompt(`Tulis ulasan pengalaman Anda dengan teknisi ${partnerName}:`, 'Pekerjaan sangat rapi, teknisi tepat waktu dan ramah.');
-  if (comment === null) return;
+  if (!document.getElementById('reviewOrderModal')) {
+    const reviewModalHtml = `
+      <div class="modal fade" id="reviewOrderModal" tabindex="-1" aria-labelledby="reviewOrderModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content card-custom border-0 shadow-lg">
+            <div class="modal-header border-bottom">
+              <h6 class="modal-title fw-bold text-dark" id="reviewOrderModalLabel">
+                <i class="bi bi-star-fill text-warning me-2"></i>Beri Ulasan Teknisi
+              </h6>
+              <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="review-order-modal-form">
+              <div class="modal-body p-4">
+                <input type="hidden" id="review-order-id-input">
+                <p class="small text-secondary mb-3">
+                  Bagikan pengalaman Anda bersama teknisi <strong id="review-partner-name" class="text-dark">Teknisi</strong>:
+                </p>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold text-dark">Rating Bintang</label>
+                  <select id="review-rating-input" class="form-select">
+                    <option value="5" selected>★★★★★ (5 - Sangat Memuaskan)</option>
+                    <option value="4">★★★★☆ (4 - Bagus)</option>
+                    <option value="3">★★★☆☆ (3 - Cukup Baik)</option>
+                    <option value="2">★★☆☆☆ (2 - Kurang Memuaskan)</option>
+                    <option value="1">★☆☆☆☆ (1 - Sangat Buruk)</option>
+                  </select>
+                </div>
+                <div class="mb-2">
+                  <label for="review-comment-input" class="form-label small fw-semibold text-dark">Komentar Ulasan</label>
+                  <textarea id="review-comment-input" class="form-control" rows="3" maxlength="1000" placeholder="Ceritakan kualitas pekerjaan, ketepatan waktu, dan keramahan teknisi..." required>Pekerjaan sangat rapi, teknisi tepat waktu dan ramah.</textarea>
+                </div>
+              </div>
+              <div class="modal-footer border-top">
+                <button type="button" class="btn btn-outline-custom btn-sm" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" id="btn-confirm-review-order" class="btn btn-primary-custom btn-sm px-3 fw-semibold">
+                  <span id="review-order-spinner" class="spinner-border spinner-border-sm me-1 d-none"></span>
+                  Kirim Ulasan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.insertAdjacentHTML('beforeend', reviewModalHtml);
 
-  try {
-    await ApiClient.post('/reviews', {
-      order_id: orderId,
-      rating: rating,
-      comment: comment || 'Sangat puas dengan pelayanan teknisi.',
+    document.getElementById('review-order-modal-form').addEventListener('submit', async function(e) {
+      e.preventDefault();
+      const orderId = document.getElementById('review-order-id-input').value;
+      const rating = parseInt(document.getElementById('review-rating-input').value, 10);
+      const comment = document.getElementById('review-comment-input').value.trim();
+
+      const btn = document.getElementById('btn-confirm-review-order');
+      const spinner = document.getElementById('review-order-spinner');
+      btn.disabled = true;
+      spinner.classList.remove('d-none');
+
+      try {
+        await ApiClient.post('/reviews', {
+          order_id: orderId,
+          rating: rating,
+          comment: comment || 'Sangat puas dengan pelayanan teknisi.',
+        });
+
+        const modalEl = document.getElementById('reviewOrderModal');
+        const modal = bootstrap.Modal.getInstance(modalEl);
+        if (modal) modal.hide();
+
+        ApiClient.showToast('Ulasan Terkirim', `Terima kasih! Ulasan bintang ${rating} berhasil disimpan.`, 'success', 3500);
+        if (document.getElementById('order-history-page')) {
+          await loadCustomerOrderHistory();
+        }
+      } catch (err) {
+        ApiClient.showToast('Gagal Mengirim Ulasan', err.message || 'Terjadi kesalahan saat menyimpan ulasan.', 'danger');
+      } finally {
+        btn.disabled = false;
+        spinner.classList.add('d-none');
+      }
     });
-
-    ApiClient.showToast('Ulasan Terkirim', `Terima kasih! Ulasan bintang ${rating} untuk ${partnerName} berhasil disimpan.`, 'success', 3500);
-    loadCustomerOrderHistory();
-  } catch (err) {
-    ApiClient.showToast('Gagal Mengirim Ulasan', err.message || 'Terjadi kesalahan saat menyimpan ulasan.', 'danger');
   }
 }
 
-async function customerCancelOrder(orderId) {
-  const reason = prompt('Masukkan alasan pembatalan pesanan:', 'Ada perubahan rencana jadwal');
-  if (!reason) return;
+function customerReviewOrder(orderId, partnerName) {
+  ensureCustomerModals();
+  document.getElementById('review-order-id-input').value = orderId;
+  document.getElementById('review-partner-name').textContent = partnerName || 'Teknisi';
+  const modal = new bootstrap.Modal(document.getElementById('reviewOrderModal'));
+  modal.show();
+}
 
-  try {
-    await ApiClient.post(`/orders/${orderId}/cancel`, { reason });
-    ApiClient.showToast('Pesanan Dibatalkan', 'Pesanan Anda telah berhasil dibatalkan.', 'info');
-    loadCustomerOrderHistory();
-  } catch (err) {
-    ApiClient.showToast('Gagal Membatalkan', err.message, 'danger');
-  }
+function customerCancelOrder(orderId) {
+  ensureCustomerModals();
+  document.getElementById('cancel-order-id-input').value = orderId;
+  const modal = new bootstrap.Modal(document.getElementById('cancelOrderModal'));
+  modal.show();
 }
 
 /**
@@ -249,7 +384,8 @@ function renderTrackingDashboard(order) {
     { key: 'completed', title: 'Selesai Bergaransi', desc: 'Perbaikan tuntas teruji' }
   ];
 
-  const currentIdx = steps.findIndex(s => s.key === order.status);
+  let currentIdx = steps.findIndex(s => s.key === order.status);
+  if (order.status === 'awaiting_customer_confirmation') currentIdx = 6;
 
   // Status message highlight
   let bannerText = 'Pesanan Anda sedang diproses oleh sistem.';
@@ -280,7 +416,7 @@ function renderTrackingDashboard(order) {
         <strong class="d-block text-dark small">${bannerText}</strong>
         <span class="text-secondary" style="font-size: 0.75rem;">Status otomatis diperbarui secara real-time. Terakhir cek: ${new Date().toLocaleTimeString('id-ID')} WIB</span>
       </div>
-      <button class="btn btn-sm btn-outline-dark" onclick="fetchAndRenderTracking(${order.id})">
+      <button class="btn btn-sm btn-outline-custom" onclick="fetchAndRenderTracking(${order.id})" title="Segarkan Status">
         <i class="bi bi-arrow-clockwise"></i>
       </button>
     </div>
@@ -291,7 +427,8 @@ function renderTrackingDashboard(order) {
         <div class="card card-custom p-4 border-0 shadow-sm mb-4">
           <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-4">
             <div>
-              <span class="badge bg-primary px-3 py-1.5 rounded-pill small">#${order.order_number}</span>
+              <span class="badge bg-primary px-3 py-1.5 rounded-pill small me-1">#${order.order_number}</span>
+              <span id="track-status-badge" class="badge ${order.status === 'cancelled' ? 'bg-danger' : (order.status === 'completed' ? 'bg-success' : 'bg-info text-dark')} px-2.5 py-1.5 rounded-pill small">${order.status === 'cancelled' ? 'Dibatalkan' : (order.status === 'completed' ? 'Selesai' : order.status)}</span>
               <h5 class="fw-bold text-dark mt-2 mb-0">${order.service?.name || 'Perbaikan Rumah'}</h5>
             </div>
             <div class="text-end">
@@ -369,13 +506,19 @@ function renderTrackingDashboard(order) {
                 <i class="bi bi-telephone-fill me-1"></i> Panggilan Telepon Seluler
               </a>
             </div>
+          ` : (order.status === 'cancelled' ? `
+            <div class="text-center py-4 bg-light rounded-3 mb-3 border border-danger-subtle">
+              <i class="bi bi-x-circle-fill text-danger fs-2 mb-2 d-block"></i>
+              <h6 class="fw-bold text-dark small mb-1">Pesanan Dibatalkan</h6>
+              <p class="text-secondary mb-0" style="font-size: 0.78rem;">${order.cancellation_reason || 'Pesanan telah dibatalkan.'}</p>
+            </div>
           ` : `
             <div class="text-center py-4 bg-light rounded-3 mb-3">
               <div class="spinner-border spinner-border-sm text-primary mb-2" role="status"></div>
               <h6 class="fw-bold text-dark small mb-1">Mencari Teknisi Terdekat...</h6>
               <p class="text-secondary" style="font-size: 0.75rem;">Sistem kami sedang mencocokkan pesanan Anda dengan mitra berkeahlian terbaik.</p>
             </div>
-          `}
+          `)}
 
           <!-- Safety Guidelines -->
           <div class="p-3 bg-soft-primary rounded-3 border border-primary-subtle mb-3">
